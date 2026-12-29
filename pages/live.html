@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a34">
+  <meta name="description" content="Pantau produksi OK dan NG, capaian target, status mesin, dan part secara live.">
+  <title>Live Produksi — OEE Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/oee-logo.svg">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-page="live">
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/images/oee-logo.svg" alt="" aria-hidden="true">
+      <div>
+        <div class="brand-name">OEE Monitor</div>
+        <div class="brand-caption">Pemantauan produksi</div>
+      </div>
+    </a>
+    <nav class="primary-nav" aria-label="Navigasi utama">
+      <a class="nav-link is-active" href="live.html" aria-current="page">Live</a>
+      <a class="nav-link" href="../index.html">Dashboard OEE</a>
+      <a class="nav-link" href="machines.html">Mesin</a>
+      <a class="nav-link" href="reports.html">Laporan</a>
+      <a class="nav-link" href="downtime.html">Downtime</a>
+      <a class="nav-link nav-link-operator" href="operator.html">Input Operator</a>
+    </nav>
+    <div class="local-badge" id="connection-status" aria-live="polite">
+      <span class="status-dot is-checking" aria-hidden="true"></span>
+      <span id="connection-label">Memeriksa API</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-error" id="page-error" role="alert" hidden></div>
+    <section class="intro live-intro" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow">Pantauan langsung</div>
+        <h1 id="page-title">Produksi live</h1>
+        <p>Pantau hasil operator, capaian target, status mesin, dan part yang sedang diproses.</p>
+      </div>
+      <div class="live-intro-actions">
+        <div class="live-clock">
+          <span class="live-indicator"><span aria-hidden="true"></span> LIVE</span>
+          <span id="live-updated">Memuat data...</span>
+        </div>
+        <a class="secondary-button live-entry-link" href="operator.html">Input Operator</a>
+      </div>
+    </section>
+
+    <section class="metrics live-metrics" aria-label="Ringkasan produksi hari ini">
+      <article class="metric metric-primary">
+        <div class="metric-label">Produk baik (OK)</div>
+        <div class="metric-value" id="live-total-ok">0</div>
+        <div class="metric-note">unit baik dari semua mesin</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Produk reject (NG)</div>
+        <div class="metric-value" id="live-total-ng">0</div>
+        <div class="metric-note">unit reject dari semua mesin</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Capaian target</div>
+        <div class="metric-value" id="live-performance">—</div>
+        <div class="metric-note">total OK + NG dibanding target</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Mesin terpantau</div>
+        <div class="metric-value" id="live-machine-count">0</div>
+        <div class="metric-note" id="live-running-count">0 sedang berjalan</div>
+      </article>
+    </section>
+
+    <section class="live-board-section" aria-labelledby="live-board-title">
+      <div class="history-header live-board-header">
+        <div>
+          <h2 id="live-board-title">Status per mesin</h2>
+          <p class="panel-description">Data hari ini · jumlah NG dirinci per jenis · diperbarui tiap 5 detik saat halaman terbuka</p>
+        </div>
+        <span class="history-count" id="live-board-count">0 mesin</span>
+      </div>
+      <div class="live-machine-grid" id="live-machine-grid" aria-live="polite">
+        <div class="live-empty">Memuat data produksi...</div>
+      </div>
+    </section>
+    <aside class="live-explainer" aria-label="Cara membaca data live">
+      <span class="live-explainer-mark" aria-hidden="true">i</span>
+      <p><strong>Cara membaca capaian:</strong> jumlah OK + NG dibanding target shift. Ini menunjukkan progres target produksi, bukan skor Performance OEE. Angka saat ini dimasukkan operator, belum dibaca otomatis dari PLC.</p>
+    </aside>
+  </main>
+  <script src="../assets/js/auth-ui.js" defer></script>
+  <script src="../assets/js/live.js" defer></script>
+</body>
+</html>

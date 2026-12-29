@@ -1,0 +1,27 @@
+{
+  "name": "oee-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OEE production reporting dashboard and API",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node backend/src/server.js",
+    "db:migrate": "node backend/src/db/migrate.js",
+    "test": "node --test backend/tests"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "exceljs": "^4.4.0",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "pdfkit": "^0.17.1",
+    "pg": "^8.16.3",
+    "qrcode": "^1.5.4"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  }
+}

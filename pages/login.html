@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a34">
+  <title>Login — OEE Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/oee-logo.svg">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="auth-page">
+  <header class="topbar">
+    <a class="brand" href="/login.html">
+      <img class="brand-mark" src="../assets/images/oee-logo.svg" alt="" aria-hidden="true">
+      <div>
+        <div class="brand-name">OEE Monitor</div>
+        <div class="brand-caption">Akses sistem produksi</div>
+      </div>
+    </a>
+  </header>
+  <main class="auth-main">
+    <section class="intro auth-intro" aria-labelledby="page-title">
+      <div class="eyebrow">Akses sistem</div>
+      <h1 id="page-title">Login OEE Monitor</h1>
+      <p>Masuk untuk melihat dan mengelola data produksi.</p>
+    </section>
+    <section class="panel auth-panel" aria-label="Form login">
+      <form id="login-form">
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" name="username" type="text" placeholder="Masukkan username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="40" required>
+        </div>
+        <div class="field auth-password-field">
+          <label for="login-password">Password</label>
+          <div class="auth-password-control">
+            <input id="login-password" name="password" type="password" placeholder="Masukkan password" autocomplete="current-password" enterkeyhint="go" maxlength="128" required>
+            <button class="auth-password-toggle" id="toggle-password" type="button" aria-label="Tampilkan password" aria-pressed="false">Lihat</button>
+          </div>
+        </div>
+        <div class="form-error" id="login-error" role="alert"></div>
+        <div class="submit-row">
+          <button class="primary-button" id="login-submit" type="submit">Masuk ke aplikasi</button>
+        </div>
+      </form>
+    </section>
+    <p class="auth-help">Gunakan akun operator atau admin yang sudah diberikan.</p>
+  </main>
+  <script src="../assets/js/login.js" defer></script>
+</body>
+</html>

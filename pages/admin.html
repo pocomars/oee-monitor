@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a34">
+  <meta name="description" content="Pengelolaan akun operator OEE Monitor.">
+  <title>Kelola Operator — OEE Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/oee-logo.svg">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/images/oee-logo.svg" alt="" aria-hidden="true">
+      <div>
+        <div class="brand-name">OEE Monitor</div>
+        <div class="brand-caption">Pemantauan produksi</div>
+      </div>
+    </a>
+    <nav class="primary-nav" aria-label="Navigasi utama">
+      <a class="nav-link" href="../index.html">Dashboard OEE</a>
+      <a class="nav-link" href="master-data.html">Master produksi</a>
+      <a class="nav-link nav-link-operator" href="operator.html">Input Operator</a>
+    </nav>
+    <div class="local-badge" id="connection-status" aria-live="polite">
+      <span class="status-dot is-checking" aria-hidden="true"></span>
+      <span id="connection-label">Memeriksa sesi</span>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">Admin</div>
+      <h1 id="page-title">Kelola akun operator</h1>
+      <p>Buat akun operator dan nonaktifkan akun yang sudah tidak digunakan.</p>
+    </section>
+    <section class="panel auth-panel" aria-labelledby="backup-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="backup-title">Backup data aplikasi</h2>
+          <p class="panel-description">Unduh salinan data produksi dan master data dalam format JSON.</p>
+        </div>
+      </div>
+      <div class="submit-row">
+        <button class="primary-button" id="download-backup" type="button">Unduh backup</button>
+        <span class="submit-hint" id="backup-status" role="status" aria-live="polite"></span>
+      </div>
+      <p class="field-hint">File juga berisi akun dan hash password (bukan password asli). Simpan file di tempat yang aman.</p>
+      <div class="submit-row">
+        <input id="restore-backup-file" type="file" accept=".json,application/json">
+        <button class="primary-button" id="restore-backup" type="button">Pulihkan backup</button>
+      </div>
+      <p class="field-hint">Pemulihan akan mengganti seluruh data produksi, master data, dan akun yang ada.</p>
+      <div class="form-error" id="backup-error" role="alert"></div>
+    </section>
+    <section class="panel auth-panel" aria-labelledby="create-operator-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="create-operator-title">Buat akun operator</h2>
+          <p class="panel-description">Password minimal 10 karakter. Username tidak membedakan huruf besar dan kecil.</p>
+        </div>
+      </div>
+      <form id="operator-account-form" class="form-grid">
+        <div class="field">
+          <label for="operator-username">Username</label>
+          <input id="operator-username" name="username" type="text" autocomplete="off" minlength="3" maxlength="40" pattern="[A-Za-z0-9._-]+" required>
+        </div>
+        <div class="field">
+          <label for="operator-password">Password awal</label>
+          <input id="operator-password" name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required>
+        </div>
+        <div class="field-full">
+          <div class="form-error" id="operator-account-error" role="alert"></div>
+        </div>
+        <div class="field-full submit-row">
+          <button class="primary-button" type="submit">Buat akun</button>
+          <span class="submit-hint" id="operator-account-status" role="status"></span>
+        </div>
+      </form>
+    </section>
+    <section class="panel history-panel" aria-labelledby="operator-list-title">
+      <div class="history-header">
+        <div>
+          <h2 id="operator-list-title">Daftar operator</h2>
+          <p class="panel-description">Akun nonaktif tidak bisa login.</p>
+        </div>
+        <span class="history-count" id="operator-count">Memuat...</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Username</th><th>Status</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="operator-list-body">
+            <tr class="empty-row"><td colspan="3">Memuat akun operator...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel history-panel" aria-labelledby="audit-log-title">
+      <div class="history-header">
+        <div>
+          <h2 id="audit-log-title">Audit log</h2>
+          <p class="panel-description">Riwayat perubahan akun, master data, produksi, dan pemulihan backup.</p>
+        </div>
+        <span class="history-count" id="audit-log-count">Memuat...</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Waktu</th><th>Pengguna</th><th>Aksi</th><th>Data</th><th>Detail</th></tr>
+          </thead>
+          <tbody id="audit-log-body">
+            <tr class="empty-row"><td colspan="5">Memuat audit log...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination-row" aria-label="Navigasi audit log">
+        <button class="secondary-button" id="audit-log-prev" type="button">Sebelumnya</button>
+        <span id="audit-log-page">Halaman 1</span>
+        <button class="secondary-button" id="audit-log-next" type="button">Berikutnya</button>
+      </div>
+      <div class="form-error" id="audit-log-error" role="alert"></div>
+    </section>
+  </main>
+  <script src="../assets/js/auth-ui.js" defer></script>
+  <script src="../assets/js/admin.js" defer></script>
+  <script src="../assets/js/backup.js" defer></script>
+</body>
+</html>

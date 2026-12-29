@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a34">
+  <meta name="description" content="Form operator untuk memperbarui produksi OK dan NG serta status setiap mesin.">
+  <title>Input Operator — OEE Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/oee-logo.svg">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/images/oee-logo.svg" alt="" aria-hidden="true">
+      <div>
+        <div class="brand-name">OEE Monitor</div>
+        <div class="brand-caption">Pemantauan produksi</div>
+      </div>
+    </a>
+    <nav class="primary-nav" aria-label="Navigasi utama">
+      <a class="nav-link" href="live.html">Live</a>
+      <a class="nav-link" href="../index.html">Dashboard OEE</a>
+      <a class="nav-link" href="machines.html">Mesin</a>
+      <a class="nav-link" href="reports.html">Laporan</a>
+      <a class="nav-link" href="downtime.html">Downtime</a>
+      <a class="nav-link nav-link-operator is-active" href="operator.html" aria-current="page">Input Operator</a>
+    </nav>
+    <div class="local-badge" id="connection-status" aria-live="polite">
+      <span class="status-dot is-checking" aria-hidden="true"></span>
+      <span id="connection-label">Memeriksa API</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">Pembaruan operator</div>
+      <h1 id="page-title">Input produksi operator</h1>
+      <p>Isi data sesi operator. Setelah sesi dimulai, halaman hitung OK/NG akan terbuka otomatis.</p>
+    </section>
+
+    <section class="panel operator-entry-panel" aria-labelledby="operator-entry-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="operator-entry-title">Update mesin dan hasil produksi</h2>
+          <p class="panel-description">Pilih mesin dan shift, lalu mulai sesi untuk membuka panel hitungan OK dan jenis NG.</p>
+        </div>
+      </div>
+      <form id="operator-entry-form">
+        <div class="live-form-grid">
+          <div class="field">
+            <label for="live-machine">Mesin</label>
+            <select id="live-machine" name="machine" required>
+              <option value="">Pilih mesin</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="live-line">Line</label>
+            <select id="live-line" name="line" required>
+              <option value="">Pilih line</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="live-part">Part yang diproses</label>
+            <select id="live-part" name="part" required>
+              <option value="">Pilih part</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="live-operator">Operator yang login</label>
+            <input id="live-operator" name="operator" type="text" maxlength="60" readonly required>
+          </div>
+          <div class="field">
+            <label for="live-shift">Shift</label>
+            <select id="live-shift" name="shift" required>
+              <option value="Shift 1">Shift 1</option>
+              <option value="Shift 2">Shift 2</option>
+              <option value="Shift 3">Shift 3</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="live-status">Status mesin</label>
+            <select id="live-status" name="status" required>
+              <option value="Running">Berjalan</option>
+              <option value="Stop">Berhenti</option>
+              <option value="Setup">Setup / ganti part</option>
+            </select>
+            <div class="field-hint">Hitungan OK/NG hanya bisa ditambah saat mesin berstatus Berjalan.</div>
+          </div>
+          <div class="field" hidden>
+            <label for="live-ok">Jumlah OK sesi ini</label>
+            <input id="live-ok" name="goodCount" type="number" min="0" step="1" value="0" readonly required>
+          </div>
+          <div class="field" hidden>
+            <label for="live-ng">Jumlah NG sesi ini</label>
+            <input id="live-ng" name="rejectCount" type="number" min="0" step="1" value="0" readonly required>
+          </div>
+          <div class="field">
+            <label for="live-target">Target produksi shift</label>
+            <input id="live-target" name="targetCount" type="number" min="1" step="1" placeholder="Contoh: 1200" required>
+          </div>
+        </div>
+        <div class="operator-count-actions" id="operator-count-actions" hidden>
+          <div class="field operator-ng-field">
+            <label for="ng-type">Jenis NG</label>
+            <input id="ng-type" name="ngType" type="text" maxlength="60" placeholder="Contoh: Baret">
+            <div class="field-hint">Isi kategori sebelum menambahkan hitungan NG.</div>
+          </div>
+          <button class="primary-button" id="simulate-ok" type="button">Simulasikan barang OK +1</button>
+          <button class="secondary-button" id="simulate-ng" type="button">Simulasikan barang NG +1</button>
+        </div>
+        <div class="form-error" id="operator-form-error" role="alert"></div>
+        <div class="submit-row">
+          <button class="primary-button" id="start-session" type="submit" disabled>Mulai hitung OK/NG</button>
+          <button class="secondary-button" id="end-session" type="button" hidden>Akhiri sesi</button>
+          <span class="submit-hint">Pilih mesin, line, part, dan shift untuk mengaktifkan tombol.</span>
+        </div>
+        <div class="operator-sync-status" role="status" aria-live="polite">
+          <span class="operator-sync-indicator" id="operator-sync-indicator" aria-hidden="true"></span>
+          <span id="operator-sync-state">Lengkapi data sesi, lalu mulai untuk membuka panel hitungan.</span>
+        </div>
+      </form>
+      <div class="operator-live-link">
+        <a class="secondary-button" href="live.html">Lihat dashboard semua mesin</a>
+      </div>
+    </section>
+  </main>
+  <script src="../assets/js/auth-ui.js" defer></script>
+  <script src="../assets/js/operator.js" defer></script>
+</body>
+</html>

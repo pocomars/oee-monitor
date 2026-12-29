@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a34">
+  <meta name="description" content="Ringkasan durasi dan alasan downtime dari laporan OEE.">
+  <title>Analisis Downtime — OEE Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/oee-logo.svg">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-page="downtime">
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/images/oee-logo.svg" alt="" aria-hidden="true">
+      <div>
+        <div class="brand-name">OEE Monitor</div>
+        <div class="brand-caption">Pemantauan produksi</div>
+      </div>
+    </a>
+    <nav class="primary-nav" aria-label="Navigasi utama">
+      <a class="nav-link" href="live.html">Live</a>
+      <a class="nav-link" href="../index.html">Dashboard</a>
+      <a class="nav-link" href="machines.html">Mesin</a>
+      <a class="nav-link" href="reports.html">Laporan</a>
+      <a class="nav-link is-active" href="downtime.html" aria-current="page">Downtime</a>
+      <a class="nav-link nav-link-operator" href="operator.html">Input Operator</a>
+    </nav>
+    <div class="local-badge" id="connection-status" aria-live="polite">
+      <span class="status-dot is-checking" aria-hidden="true"></span>
+      <span id="connection-label">Memeriksa API</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-error" id="page-error" role="alert" hidden></div>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">Analisis waktu henti</div>
+      <h1 id="page-title">Analisis downtime</h1>
+      <p>Catat tiap kejadian berhenti dengan waktu mulai, selesai, dan alasan; tinjau juga ringkasan downtime laporan.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="downtime-event-form-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="downtime-event-form-title">Catat kejadian downtime</h2>
+          <p class="panel-description">Pilih mesin dan line aktif, lalu masukkan waktu aktual kejadian.</p>
+        </div>
+      </div>
+      <form id="downtime-event-form">
+        <div class="live-form-grid">
+          <div class="field">
+            <label for="event-machine">Mesin</label>
+            <select id="event-machine" name="machine" required>
+              <option value="">Memuat mesin...</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="event-line">Line</label>
+            <select id="event-line" name="line" required>
+              <option value="">Pilih line</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="event-date">Tanggal produksi</label>
+            <input id="event-date" name="date" type="date" required>
+          </div>
+          <div class="field">
+            <label for="event-shift">Shift</label>
+            <select id="event-shift" name="shift" required>
+              <option value="Shift 1">Shift 1</option>
+              <option value="Shift 2">Shift 2</option>
+              <option value="Shift 3">Shift 3</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="event-start">Waktu mulai</label>
+            <input id="event-start" name="startedAt" type="datetime-local" required>
+          </div>
+          <div class="field">
+            <label for="event-end">Waktu selesai</label>
+            <input id="event-end" name="endedAt" type="datetime-local" required>
+          </div>
+          <div class="field field-full">
+            <label for="event-reason">Alasan downtime</label>
+            <input id="event-reason" name="reason" type="text" maxlength="250" placeholder="Contoh: menunggu material" required>
+          </div>
+        </div>
+        <div class="form-error" id="downtime-event-error" role="alert"></div>
+        <div class="submit-row">
+          <button class="primary-button" id="save-downtime-event" type="submit">Simpan kejadian</button>
+          <span class="submit-hint" id="downtime-event-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="metrics downtime-metrics" aria-label="Ringkasan downtime">
+      <article class="metric metric-primary">
+        <div class="metric-label">Total downtime</div>
+        <div class="metric-value" id="downtime-total">0</div>
+        <div class="metric-note">menit sesuai filter</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Laporan terdampak</div>
+        <div class="metric-value" id="downtime-reports">0</div>
+        <div class="metric-note">laporan dengan downtime &gt; 0</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Rata-rata per kejadian</div>
+        <div class="metric-value" id="downtime-average">0</div>
+        <div class="metric-note">menit per laporan terdampak</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Kejadian tercatat</div>
+        <div class="metric-value" id="downtime-event-count">0</div>
+        <div class="metric-note">sesuai filter aktif</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Durasi kejadian</div>
+        <div class="metric-value" id="downtime-event-total">0</div>
+        <div class="metric-note">menit pada catatan terperinci</div>
+      </article>
+    </section>
+
+    <section class="panel" aria-labelledby="downtime-filter-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="downtime-filter-title">Filter downtime</h2>
+          <p class="panel-description">Filter akan diterapkan ke ringkasan, alasan, dan daftar laporan.</p>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="filter-field">
+          <label for="downtime-machine-filter">Mesin / lini</label>
+          <select id="downtime-machine-filter">
+            <option value="">Semua mesin</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="downtime-date-filter">Tanggal produksi</label>
+          <input id="downtime-date-filter" type="date">
+        </div>
+        <button class="secondary-button" id="downtime-filter-reset" type="button">Reset filter</button>
+      </div>
+    </section>
+
+    <section class="panel history-panel" aria-labelledby="reason-title">
+      <div class="history-header">
+        <div>
+          <h2 id="reason-title">Alasan downtime</h2>
+          <p class="panel-description">Akumulasi durasi menurut alasan yang dicatat di laporan.</p>
+        </div>
+        <span class="history-count" id="reason-count">0 alasan</span>
+      </div>
+      <div class="data-list" id="reason-list">
+        <div class="filter-empty">Belum ada data downtime.</div>
+      </div>
+    </section>
+
+    <section class="panel history-panel" aria-labelledby="downtime-log-title">
+      <div class="history-header">
+        <div>
+          <h2 id="downtime-log-title">Laporan dengan downtime</h2>
+          <p class="panel-description">Rincian mesin, shift, durasi, dan alasan.</p>
+        </div>
+        <span class="history-count" id="downtime-log-count">0 laporan</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Mesin / lini</th>
+              <th>Shift</th>
+              <th>Durasi</th>
+              <th>Alasan</th>
+            </tr>
+          </thead>
+          <tbody id="downtime-table-body">
+            <tr class="empty-row"><td colspan="5">Belum ada laporan dengan downtime.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination-row" aria-label="Navigasi laporan downtime">
+        <button class="secondary-button" id="downtime-reports-prev" type="button">Sebelumnya</button>
+        <span id="downtime-reports-page">Halaman 1</span>
+        <button class="secondary-button" id="downtime-reports-next" type="button">Berikutnya</button>
+      </div>
+    </section>
+
+    <section class="panel history-panel" aria-labelledby="downtime-events-title">
+      <div class="history-header">
+        <div>
+          <h2 id="downtime-events-title">Riwayat kejadian downtime</h2>
+          <p class="panel-description">Waktu, durasi, alasan, dan operator pencatat.</p>
+        </div>
+        <span class="history-count" id="downtime-events-count">0 kejadian</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th><th>Mesin / line</th><th>Shift</th>
+              <th>Mulai</th><th>Selesai</th><th>Durasi</th><th>Alasan</th><th>Operator</th>
+            </tr>
+          </thead>
+          <tbody id="downtime-events-body">
+            <tr class="empty-row"><td colspan="8">Memuat kejadian downtime...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination-row" aria-label="Navigasi riwayat kejadian downtime">
+        <button class="secondary-button" id="downtime-events-prev" type="button">Sebelumnya</button>
+        <span id="downtime-events-page">Halaman 1</span>
+        <button class="secondary-button" id="downtime-events-next" type="button">Berikutnya</button>
+      </div>
+      <div class="form-error" id="downtime-events-load-error" role="alert"></div>
+    </section>
+  </main>
+  <script src="../assets/js/auth-ui.js" defer></script>
+  <script src="../assets/js/pages.js" defer></script>
+</body>
+</html>

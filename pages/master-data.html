@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a34">
+  <meta name="description" content="Kelola master mesin, line, part, dan kombinasi produksi yang diizinkan.">
+  <title>Master Produksi — OEE Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/oee-logo.svg">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/images/oee-logo.svg" alt="" aria-hidden="true">
+      <div>
+        <div class="brand-name">OEE Monitor</div>
+        <div class="brand-caption">Pemantauan produksi</div>
+      </div>
+    </a>
+    <nav class="primary-nav" aria-label="Navigasi utama">
+      <a class="nav-link" href="../index.html">Dashboard OEE</a>
+      <a class="nav-link" href="admin.html">Kelola operator</a>
+      <a class="nav-link is-active" href="master-data.html" aria-current="page">Master produksi</a>
+    </nav>
+    <div class="local-badge" id="connection-status" aria-live="polite">
+      <span class="status-dot is-checking" aria-hidden="true"></span>
+      <span id="connection-label">Memeriksa sesi</span>
+    </div>
+  </header>
+  <main>
+    <div class="page-error" id="master-data-error" role="alert" hidden></div>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">Pengaturan produksi</div>
+      <h1 id="page-title">Master mesin, line &amp; part</h1>
+      <p>Tambahkan data produksi, lalu tentukan kombinasi yang boleh dipilih operator.</p>
+    </section>
+
+    <section class="master-data-grid" aria-label="Daftar master produksi">
+      <article class="panel master-data-card">
+        <div class="master-data-card-heading">
+          <div>
+            <h2>Mesin</h2>
+            <p class="panel-description">Nama aset produksi.</p>
+          </div>
+          <span class="history-count" id="master-machines-count">0</span>
+        </div>
+        <form class="master-data-form" data-catalog="machines">
+          <label for="master-machine-name">Tambah mesin</label>
+          <div class="master-data-add-row">
+            <input id="master-machine-name" name="name" type="text" maxlength="60" placeholder="Contoh: Mesin 1" required>
+            <button class="primary-button" type="submit">Tambah</button>
+          </div>
+        </form>
+        <ul class="master-data-list" id="master-machines-list"></ul>
+      </article>
+
+      <article class="panel master-data-card">
+        <div class="master-data-card-heading">
+          <div>
+            <h2>Line</h2>
+            <p class="panel-description">Lini produksi yang tersedia.</p>
+          </div>
+          <span class="history-count" id="master-lines-count">0</span>
+        </div>
+        <form class="master-data-form" data-catalog="lines">
+          <label for="master-line-name">Tambah line</label>
+          <div class="master-data-add-row">
+            <input id="master-line-name" name="name" type="text" maxlength="60" placeholder="Contoh: LINE 1" required>
+            <button class="primary-button" type="submit">Tambah</button>
+          </div>
+        </form>
+        <ul class="master-data-list" id="master-lines-list"></ul>
+      </article>
+
+      <article class="panel master-data-card">
+        <div class="master-data-card-heading">
+          <div>
+            <h2>Part</h2>
+            <p class="panel-description">Part yang dapat diproses.</p>
+          </div>
+          <span class="history-count" id="master-parts-count">0</span>
+        </div>
+        <form class="master-data-form" data-catalog="parts">
+          <label for="master-part-name">Tambah part</label>
+          <div class="master-data-add-row">
+            <input id="master-part-name" name="name" type="text" maxlength="80" placeholder="Contoh: BZ060" required>
+            <button class="primary-button" type="submit">Tambah</button>
+          </div>
+        </form>
+        <ul class="master-data-list" id="master-parts-list"></ul>
+      </article>
+    </section>
+
+    <section class="panel master-combination-panel" aria-labelledby="combination-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="combination-title">Kombinasi yang diizinkan</h2>
+          <p class="panel-description">Operator hanya dapat memilih kombinasi mesin, line, dan part yang aktif di sini.</p>
+        </div>
+      </div>
+      <form class="master-combination-form" id="master-combination-form">
+        <div class="field">
+          <label for="combination-machine">Mesin</label>
+          <select id="combination-machine" name="machineId" required>
+            <option value="">Pilih mesin</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="combination-line">Line</label>
+          <select id="combination-line" name="lineId" required>
+            <option value="">Pilih line</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="combination-part">Part</label>
+          <select id="combination-part" name="partId" required>
+            <option value="">Pilih part</option>
+          </select>
+        </div>
+        <button class="primary-button" type="submit">Tambah kombinasi</button>
+      </form>
+      <div class="table-wrap master-combinations-table">
+        <table>
+          <thead>
+            <tr><th>Mesin</th><th>Line</th><th>Part</th><th>Status</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="master-combinations-list">
+            <tr class="empty-row"><td colspan="5">Memuat kombinasi...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel master-qr-panel" aria-labelledby="master-qr-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="master-qr-title">QR operator per mesin dan line</h2>
+          <p class="panel-description">Operator scan QR untuk membuka form dengan mesin dan line terpilih. Part dipilih setelahnya.</p>
+        </div>
+      </div>
+      <form class="master-qr-settings" id="master-qr-form">
+        <div class="field">
+          <label for="master-qr-base-url">Alamat server yang bisa dibuka dari HP</label>
+          <input id="master-qr-base-url" name="baseUrl" type="url" required>
+          <div class="field-hint" id="master-qr-address-hint">
+            Gunakan alamat IP komputer server, bukan localhost, jika QR akan dipindai dari HP. Perbarui QR jika alamat server berubah.
+          </div>
+        </div>
+        <button class="primary-button" type="submit">Perbarui QR</button>
+      </form>
+      <div class="form-error" id="master-qr-error" role="alert" hidden></div>
+      <div class="master-qr-grid" id="master-qr-list" aria-live="polite"></div>
+    </section>
+  </main>
+  <script src="../assets/js/auth-ui.js" defer></script>
+  <script src="../assets/js/master-data.js" defer></script>
+</body>
+</html>

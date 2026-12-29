@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a34">
+  <meta name="description" content="Ringkasan kinerja produksi dan riwayat laporan berdasarkan mesin, tanggal, dan shift.">
+  <title>Laporan Kinerja Produksi — OEE Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/oee-logo.svg">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-page="reports">
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/images/oee-logo.svg" alt="" aria-hidden="true">
+      <div>
+        <div class="brand-name">OEE Monitor</div>
+        <div class="brand-caption">Pemantauan produksi</div>
+      </div>
+    </a>
+    <nav class="primary-nav" aria-label="Navigasi utama">
+      <a class="nav-link" href="live.html">Live</a>
+      <a class="nav-link" href="../index.html">Dashboard</a>
+      <a class="nav-link" href="machines.html">Mesin</a>
+      <a class="nav-link is-active" href="reports.html" aria-current="page">Laporan</a>
+      <a class="nav-link" href="downtime.html">Downtime</a>
+      <a class="nav-link nav-link-operator" href="operator.html">Input Operator</a>
+    </nav>
+    <div class="local-badge" id="connection-status" aria-live="polite">
+      <span class="status-dot is-checking" aria-hidden="true"></span>
+      <span id="connection-label">Memeriksa API</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-error" id="page-error" role="alert" hidden></div>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">Ringkasan produksi</div>
+      <h1 id="page-title">Laporan kinerja produksi</h1>
+      <p>Lihat hasil produksi dengan ringkasan yang mudah dibaca, lalu telusuri detail setiap mesin dan shift.</p>
+    </section>
+
+    <section class="panel completed-session-panel" id="completed-session-panel" aria-labelledby="completed-session-title" hidden>
+      <div class="panel-heading">
+        <div>
+          <h2 id="completed-session-title">Sesi selesai belum masuk laporan</h2>
+          <p class="panel-description">Rencana shift 420 menit (8 jam dikurangi istirahat 1 jam); downtime diambil dari catatan Downtime. Masukkan ideal cycle time untuk membuat laporan OEE.</p>
+        </div>
+      </div>
+      <div class="completed-session-list" id="completed-session-list"></div>
+    </section>
+
+    <section class="metrics report-metrics" aria-label="Ringkasan laporan">
+      <article class="metric metric-primary">
+        <div class="metric-label">Total laporan</div>
+        <div class="metric-value" id="report-total">0</div>
+        <div class="metric-note">sesuai filter aktif</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Mesin terlibat</div>
+        <div class="metric-value" id="report-machines">0</div>
+        <div class="metric-note">mesin unik pada hasil</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Efektivitas produksi</div>
+        <div class="metric-value" id="report-average-oee">—</div>
+        <div class="metric-note">rata-rata skor OEE</div>
+      </article>
+    </section>
+
+    <section class="panel report-explainer" aria-labelledby="report-explainer-title">
+      <div class="report-explainer-copy">
+        <div class="eyebrow">Dibaca sederhana</div>
+        <h2 id="report-explainer-title">Apa arti hasil ini?</h2>
+        <p id="report-summary">Memuat ringkasan hasil produksi...</p>
+        <div class="report-insight" id="report-insight" role="status" aria-live="polite"></div>
+      </div>
+      <div class="report-factors" aria-label="Tiga faktor pembentuk OEE">
+        <article class="report-factor">
+          <div class="report-factor-heading">
+            <h3>Waktu mesin berjalan</h3>
+            <strong id="report-availability">—</strong>
+          </div>
+          <div class="report-meter" id="report-availability-meter" role="progressbar" aria-label="Waktu mesin berjalan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="report-availability-bar"></span>
+          </div>
+          <p>Seberapa banyak waktu produksi yang benar-benar dipakai mesin untuk bekerja.</p>
+        </article>
+        <article class="report-factor">
+          <div class="report-factor-heading">
+            <h3>Kecepatan produksi</h3>
+            <strong id="report-performance">—</strong>
+          </div>
+          <div class="report-meter" id="report-performance-meter" role="progressbar" aria-label="Kecepatan produksi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="report-performance-bar"></span>
+          </div>
+          <p>Perbandingan kecepatan produksi aktual dengan kecepatan ideal mesin.</p>
+        </article>
+        <article class="report-factor">
+          <div class="report-factor-heading">
+            <h3>Produk baik</h3>
+            <strong id="report-quality">—</strong>
+          </div>
+          <div class="report-meter" id="report-quality-meter" role="progressbar" aria-label="Produk baik" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="report-quality-bar"></span>
+          </div>
+          <p>Bagian produk yang lolos sebagai produk baik dari seluruh hasil produksi.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="filter-title">
+      <div class="panel-heading">
+        <div>
+          <h2 id="filter-title">Filter laporan</h2>
+          <p class="panel-description">Pilih mesin atau tanggal produksi tertentu.</p>
+        </div>
+      </div>
+      <div class="filter-bar">
+        <div class="filter-field">
+          <label for="machine-filter">Mesin / lini</label>
+          <select id="machine-filter">
+            <option value="">Semua mesin</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="date-filter">Tanggal produksi</label>
+          <input id="date-filter" type="date">
+        </div>
+        <div class="filter-field">
+          <label for="shift-filter">Shift</label>
+          <select id="shift-filter">
+            <option value="">Semua shift</option>
+            <option value="Shift 1">Shift 1</option>
+            <option value="Shift 2">Shift 2</option>
+            <option value="Shift 3">Shift 3</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="search-filter">Cari</label>
+          <input id="search-filter" type="search" maxlength="100" placeholder="Mesin atau alasan downtime">
+        </div>
+      </div>
+      <div class="export-actions" aria-label="Ekspor laporan">
+        <button class="secondary-button" id="export-excel" type="button">Unduh Excel (.xlsx)</button>
+        <button class="secondary-button" id="export-pdf" type="button">Unduh PDF</button>
+        <span class="export-status" id="export-status" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="panel history-panel" aria-labelledby="report-list-title">
+      <div class="history-header">
+        <div>
+          <h2 id="report-list-title">Semua laporan</h2>
+          <p class="panel-description">Hasil terbaru ditampilkan lebih dulu.</p>
+        </div>
+        <span class="history-count" id="filtered-count">0 laporan</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Mesin / lini</th>
+              <th>Shift</th>
+              <th title="Persentase waktu produksi terencana saat mesin benar-benar berjalan">Waktu aktif</th>
+              <th title="Kecepatan produksi aktual dibanding kecepatan ideal">Kecepatan</th>
+              <th title="Persentase produk yang lolos sebagai produk baik">Produk baik</th>
+              <th title="Nilai gabungan waktu aktif, kecepatan, dan produk baik">OEE total</th>
+            </tr>
+          </thead>
+          <tbody id="report-table-body">
+            <tr class="empty-row"><td colspan="7">Belum ada laporan tersimpan.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination-row" id="report-pagination" aria-label="Navigasi halaman laporan">
+        <button class="secondary-button" id="report-prev" type="button">Sebelumnya</button>
+        <span id="report-page-info">Halaman 1</span>
+        <button class="secondary-button" id="report-next" type="button">Berikutnya</button>
+      </div>
+    </section>
+  </main>
+  <script src="../assets/js/auth-ui.js" defer></script>
+  <script src="../assets/js/pages.js" defer></script>
+</body>
+</html>

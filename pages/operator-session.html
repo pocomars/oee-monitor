@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a34">
+  <meta name="description" content="Panel hitungan produksi dan kategori NG untuk sesi operator yang aktif.">
+  <title>Sesi Operator — OEE Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/oee-logo.svg">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/images/oee-logo.svg" alt="" aria-hidden="true">
+      <div>
+        <div class="brand-name">OEE Monitor</div>
+        <div class="brand-caption">Pemantauan produksi</div>
+      </div>
+    </a>
+    <nav class="primary-nav" aria-label="Navigasi utama">
+      <a class="nav-link" href="live.html">Live</a>
+      <a class="nav-link" href="../index.html">Dashboard OEE</a>
+      <a class="nav-link" href="machines.html">Mesin</a>
+      <a class="nav-link" href="reports.html">Laporan</a>
+      <a class="nav-link" href="downtime.html">Downtime</a>
+      <a class="nav-link nav-link-operator" href="operator.html">Input Operator</a>
+    </nav>
+    <div class="local-badge" id="connection-status" aria-live="polite">
+      <span class="status-dot is-checking" aria-hidden="true"></span>
+      <span id="connection-label">Memeriksa API</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-error" id="page-error" role="alert" hidden></div>
+    <section class="intro live-intro" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow">Sesi produksi aktif</div>
+        <h1 id="page-title">Panel hitungan operator</h1>
+        <p>Tekan OK untuk produk baik, atau pilih tombol jenis NG yang sesuai.</p>
+      </div>
+      <div class="live-intro-actions">
+        <div class="live-clock">
+          <span class="live-indicator"><span aria-hidden="true"></span> SESI AKTIF</span>
+          <span id="session-date">Memuat sesi...</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel operator-session-panel" aria-labelledby="session-machine">
+      <div class="session-summary">
+        <div>
+          <div class="eyebrow">Mesin dan line</div>
+          <h2 id="session-machine">Memuat sesi...</h2>
+        </div>
+        <div class="session-details">
+          <span id="session-part">Part —</span>
+          <span id="session-shift">Shift —</span>
+          <span id="session-operator">Operator —</span>
+          <span id="session-target">Target —</span>
+        </div>
+      </div>
+
+      <div class="session-count-grid" aria-live="polite">
+        <article class="session-count-card session-count-ok">
+          <span>Produk baik · OK</span>
+          <strong id="session-ok-count">0</strong>
+          <button class="primary-button" id="session-ok-button" type="button" disabled>Tambah OK +1</button>
+        </article>
+        <article class="session-count-card session-count-ng">
+          <span>Produk reject · NG</span>
+          <strong id="session-ng-count">0</strong>
+          <small>Jumlah semua jenis NG</small>
+        </article>
+      </div>
+
+      <section class="session-ng-section" aria-labelledby="session-ng-title">
+        <div class="session-section-heading">
+          <div>
+            <h2 id="session-ng-title">Pilih jenis NG</h2>
+            <p class="panel-description">Setiap tombol menambah satu NG pada kategori tersebut.</p>
+          </div>
+        </div>
+        <div class="session-ng-buttons" id="session-ng-buttons">
+          <div class="filter-empty">Memuat kategori NG...</div>
+        </div>
+        <form class="session-add-category" id="session-category-form">
+          <div class="field">
+            <label for="session-category-input">Tambah jenis NG baru</label>
+            <input id="session-category-input" type="text" maxlength="60" placeholder="Contoh: Baret" autocomplete="off" disabled>
+          </div>
+          <button class="secondary-button" id="session-category-add" type="submit" disabled>Tambah jenis</button>
+        </form>
+      </section>
+
+      <div class="session-controls">
+        <label class="field session-status-field" for="session-status">
+          <span>Status mesin</span>
+          <select id="session-status" disabled>
+            <option value="Running">Berjalan</option>
+            <option value="Stop">Berhenti</option>
+            <option value="Setup">Setup / ganti part</option>
+            <option value="Selesai" hidden>Selesai</option>
+          </select>
+        </label>
+        <button class="secondary-button" id="session-end-button" type="button">Akhiri sesi</button>
+      </div>
+      <section class="session-completion" id="session-completion" aria-labelledby="session-completion-title" hidden>
+        <h2 id="session-completion-title">Lengkapi laporan OEE</h2>
+        <p class="panel-description">Waktu produksi terencana 420 menit. Downtime dihitung dari catatan pada halaman Downtime.</p>
+        <form id="session-completion-form">
+          <div class="field">
+            <label for="session-cycle-seconds">Ideal cycle time (detik per unit)</label>
+            <input id="session-cycle-seconds" type="number" min="0.01" max="99999999.99" step="0.01" required placeholder="Contoh: 2.50">
+            <div class="field-hint">Waktu standar mesin untuk membuat 1 unit. Contoh: mesin normal membuat 1 unit dalam 2,50 detik, isi 2.50.</div>
+          </div>
+          <div class="session-completion-actions">
+            <button class="primary-button" id="session-completion-submit" type="submit">Simpan laporan &amp; akhiri sesi</button>
+            <button class="secondary-button" id="session-completion-cancel" type="button">Batal</button>
+          </div>
+        </form>
+      </section>
+      <div class="operator-sync-status" role="status" aria-live="polite">
+        <span class="operator-sync-indicator" id="session-sync-indicator" aria-hidden="true"></span>
+        <span id="session-sync-state">Memeriksa sesi...</span>
+      </div>
+    </section>
+  </main>
+  <script src="../assets/js/auth-ui.js" defer></script>
+  <script src="../assets/js/operator-session.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a34">
+  <meta name="description" content="Daftar mesin dan lini produksi yang tercatat dalam laporan OEE.">
+  <title>Mesin & Lini — OEE Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/images/oee-logo.svg">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-page="machines">
+  <header class="topbar">
+    <a class="brand" href="../index.html">
+      <img class="brand-mark" src="../assets/images/oee-logo.svg" alt="" aria-hidden="true">
+      <div>
+        <div class="brand-name">OEE Monitor</div>
+        <div class="brand-caption">Pemantauan produksi</div>
+      </div>
+    </a>
+    <nav class="primary-nav" aria-label="Navigasi utama">
+      <a class="nav-link" href="live.html">Live</a>
+      <a class="nav-link" href="../index.html">Dashboard</a>
+      <a class="nav-link is-active" href="machines.html" aria-current="page">Mesin</a>
+      <a class="nav-link" href="reports.html">Laporan</a>
+      <a class="nav-link" href="downtime.html">Downtime</a>
+      <a class="nav-link nav-link-operator" href="operator.html">Input Operator</a>
+    </nav>
+    <div class="local-badge" id="connection-status" aria-live="polite">
+      <span class="status-dot is-checking" aria-hidden="true"></span>
+      <span id="connection-label">Memeriksa API</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-error" id="page-error" role="alert" hidden></div>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">Aset produksi</div>
+      <h1 id="page-title">Mesin &amp; lini</h1>
+      <p>Ringkasan mesin yang sudah muncul pada laporan produksi di database.</p>
+    </section>
+
+    <section class="metrics" aria-label="Ringkasan mesin">
+      <article class="metric metric-primary">
+        <div class="metric-label">Mesin tercatat</div>
+        <div class="metric-value" id="machine-count">0</div>
+        <div class="metric-note">nama mesin unik di laporan</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Total laporan</div>
+        <div class="metric-value" id="report-count">0</div>
+        <div class="metric-note">seluruh shift tersimpan</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Rata-rata OEE</div>
+        <div class="metric-value" id="average-oee">—</div>
+        <div class="metric-note">rata-rata dari laporan tersimpan</div>
+      </article>
+    </section>
+
+    <section class="panel history-panel" aria-labelledby="machine-list-title">
+      <div class="history-header">
+        <div>
+          <h2 id="machine-list-title">Daftar mesin</h2>
+          <p class="panel-description">Daftar dibuat otomatis berdasarkan nama mesin pada laporan.</p>
+        </div>
+        <span class="history-count" id="machine-list-count">0 mesin</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mesin / lini</th>
+              <th>Jumlah laporan</th>
+              <th>Laporan terakhir</th>
+              <th>OEE terakhir</th>
+            </tr>
+          </thead>
+          <tbody id="machine-table-body">
+            <tr class="empty-row"><td colspan="4">Belum ada mesin. Simpan laporan produksi untuk mulai.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination-row" aria-label="Navigasi daftar mesin">
+        <button class="secondary-button" id="machine-prev" type="button">Sebelumnya</button>
+        <span id="machine-page">Halaman 1</span>
+        <button class="secondary-button" id="machine-next" type="button">Berikutnya</button>
+      </div>
+    </section>
+    <p class="page-toolbar-note">Catatan: ini bukan master data aset; daftar bersumber dari laporan lokal.</p>
+  </main>
+  <script src="../assets/js/auth-ui.js" defer></script>
+  <script src="../assets/js/pages.js" defer></script>
+</body>
+</html>

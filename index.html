@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a34">
+  <meta name="description" content="Ringkasan OEE terbaru dan riwayat laporan produksi.">
+  <title>Dashboard OEE — OEE Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/oee-logo.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-mark" src="assets/images/oee-logo.svg" alt="" aria-hidden="true">
+      <div>
+        <div class="brand-name">OEE Monitor</div>
+        <div class="brand-caption">Pemantauan produksi</div>
+      </div>
+    </div>
+    <nav class="primary-nav" aria-label="Navigasi utama">
+      <a class="nav-link" href="pages/live.html">Live</a>
+      <a class="nav-link is-active" href="index.html" aria-current="page">Dashboard</a>
+      <a class="nav-link" href="pages/machines.html">Mesin</a>
+      <a class="nav-link" href="pages/reports.html">Laporan</a>
+      <a class="nav-link" href="pages/downtime.html">Downtime</a>
+      <a class="nav-link nav-link-operator" href="pages/operator.html">Input Operator</a>
+    </nav>
+    <div class="local-badge" id="connection-status" aria-live="polite">
+      <span class="status-dot is-checking" aria-hidden="true"></span>
+      <span id="connection-label">Memeriksa API</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-error" id="page-error" role="alert" hidden></div>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow">Ringkasan produksi</div>
+      <h1 id="page-title">Dashboard OEE</h1>
+      <p>Lihat gambaran hasil produksi, lalu jelaskan faktor yang membentuk efektivitas mesin dengan bahasa sederhana.</p>
+    </section>
+
+    <section class="metrics" aria-label="Ringkasan OEE terbaru">
+      <article class="metric metric-primary">
+        <div class="metric-label">Efektivitas keseluruhan (OEE)</div>
+        <div class="metric-value" id="latest-oee">—</div>
+        <div class="metric-note">hasil gabungan dari tiga faktor</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Waktu mesin berjalan</div>
+        <div class="metric-value" id="latest-availability">—</div>
+        <div class="metric-note">porsi waktu produksi tanpa berhenti</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Kecepatan produksi</div>
+        <div class="metric-value" id="latest-performance">—</div>
+        <div class="metric-note">hasil aktual dibanding kecepatan ideal</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Produk baik</div>
+        <div class="metric-value" id="latest-quality">—</div>
+        <div class="metric-note">produk OK dibanding seluruh hasil</div>
+      </article>
+    </section>
+
+    <section class="oee-guide" aria-labelledby="oee-guide-title">
+      <div class="oee-guide-intro">
+        <span class="oee-guide-icon" aria-hidden="true">OEE</span>
+        <div>
+          <div class="eyebrow">Cara membaca ringkasan</div>
+          <h2 id="oee-guide-title">Tiga faktor, satu gambaran</h2>
+          <p>OEE menunjukkan seberapa efektif waktu produksi menghasilkan produk baik.</p>
+        </div>
+      </div>
+      <div class="oee-guide-steps" aria-label="Faktor pembentuk OEE">
+        <div class="oee-guide-step">
+          <span class="oee-step-number">01</span>
+          <div><strong>Waktu mesin berjalan</strong><small>Apakah mesin banyak berhenti?</small></div>
+        </div>
+        <span class="oee-step-operator" aria-hidden="true">×</span>
+        <div class="oee-guide-step">
+          <span class="oee-step-number">02</span>
+          <div><strong>Kecepatan produksi</strong><small>Apakah output sesuai kecepatan ideal?</small></div>
+        </div>
+        <span class="oee-step-operator" aria-hidden="true">×</span>
+        <div class="oee-guide-step">
+          <span class="oee-step-number">03</span>
+          <div><strong>Produk baik</strong><small>Berapa banyak hasil yang lolos OK?</small></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="dashboard-links">
+      <div>
+        <strong>Pantau produksi saat ini</strong>
+        <p>Data mesin dan capaian target diperbarui otomatis di halaman Live.</p>
+      </div>
+      <a class="primary-button" href="pages/live.html">Buka pantauan Live <span aria-hidden="true">→</span></a>
+    </div>
+
+    <section class="panel history-panel" aria-labelledby="history-title">
+      <div class="history-header">
+        <div>
+          <h2 id="history-title">Riwayat laporan</h2>
+          <p class="panel-description">Laporan terbaru ditampilkan lebih dulu. Pilih mesin atau tanggal untuk mempersempit hasil.</p>
+        </div>
+        <span class="history-count" id="history-count">0 laporan</span>
+      </div>
+      <div class="history-filter-bar filter-bar" aria-label="Filter riwayat laporan">
+        <div class="filter-field">
+          <label for="history-machine-filter">Mesin / lini</label>
+          <select id="history-machine-filter">
+            <option value="">Semua mesin</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="history-date-filter">Tanggal produksi</label>
+          <input id="history-date-filter" type="date">
+        </div>
+        <button class="secondary-button" id="history-filter-reset" type="button">Reset filter</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Mesin / lini</th>
+              <th>Shift</th>
+              <th title="Porsi waktu produksi ketika mesin berjalan">Waktu aktif</th>
+              <th title="Kecepatan aktual dibanding kecepatan ideal">Kecepatan</th>
+              <th title="Produk OK dibanding seluruh hasil">Produk baik</th>
+              <th title="Gabungan waktu aktif, kecepatan, dan produk baik">OEE</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            <tr class="empty-row"><td colspan="7">Belum ada laporan tersimpan.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination-row" id="history-pagination" aria-label="Navigasi halaman riwayat">
+        <button class="secondary-button" id="history-prev" type="button">Sebelumnya</button>
+        <span id="history-page-info">Halaman 1</span>
+        <button class="secondary-button" id="history-next" type="button">Berikutnya</button>
+      </div>
+    </section>
+
+    <div class="notice">
+      <strong>Catatan data:</strong> pastikan waktu produksi, target, dan jumlah hasil sudah benar sebelum menggunakan ringkasan OEE sebagai dasar evaluasi.
+    </div>
+  </main>
+
+  <script src="assets/js/auth-ui.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>
